@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Proxied Loader</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      text-align: center;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      margin-left: 5px;
+      border-radius: 8px;
+      border: none;
+      background: #4285F4;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #3367D6;
+    }
+  </style>
+</head>
+<body>
+  <h2>Website Loader</h2>
+  <input type="text" id="urlInput" placeholder="Enter website URL">
+  <button onclick="openSite()">Go</button>
+
+  <script>
+    async function openSite() {
+      let url = document.getElementById("urlInput").value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+
+      let apiUrl = "https://api.allorigins.win/get?url=" + encodeURIComponent(url);
+
+      try {
+        let resp = await fetch(apiUrl);
+        let data = await resp.json();
+
+        let newWindow = window.open("about:blank", "_blank");
+        newWindow.document.open();
+        newWindow.document.write(data.contents);
+        newWindow.document.close();
+      } catch (err) {
+        alert("Failed to load site through proxy: " + err);
+      }
+    }
+
+    document.getElementById("urlInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") openSite();
+    });
+  </script>
+</body>
+</html>
